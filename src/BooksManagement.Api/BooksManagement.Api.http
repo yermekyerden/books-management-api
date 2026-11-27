@@ -1,0 +1,8 @@
+@host = http://localhost:5150
+
+### OpenAPI specification
+GET {{host}}/openapi/v1.json
+Accept: application/json
+
+### Application health
+GET {{host}}/health
