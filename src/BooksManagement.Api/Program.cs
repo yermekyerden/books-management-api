@@ -1,5 +1,7 @@
 using Amazon.DynamoDBv2;
 using Amazon.SQS;
+using BooksManagement.Api.Books;
+using BooksManagement.Api.Infrastructure.DynamoDb;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +13,17 @@ builder.Services.AddDefaultAWSOptions(builder.Configuration.GetAWSOptions());
 
 builder.Services.AddAWSService<IAmazonDynamoDB>();
 builder.Services.AddAWSService<IAmazonSQS>();
+
+builder
+    .Services.AddOptions<DynamoDbOptions>()
+    .BindConfiguration(DynamoDbOptions.SectionName)
+    .Validate(
+        options => !string.IsNullOrWhiteSpace(options.TableName),
+        failureMessage: "DynamoDB table name must be configured."
+    )
+    .ValidateOnStart();
+
+builder.Services.AddSingleton<IBookRepository, DynamoDbBookRepository>();
 
 var app = builder.Build();
 
