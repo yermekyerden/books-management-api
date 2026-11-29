@@ -1,0 +1,15 @@
+**
+
+!global.json
+!src/
+!src/BooksManagement.Api/
+!src/BooksManagement.Api/**
+
+**/bin/
+**/obj/
+**/Properties/launchSettings.json
+**/appsettings.Development.json
+**/.env*
+**/*.pem
+**/*.key
+**/*.pfx
