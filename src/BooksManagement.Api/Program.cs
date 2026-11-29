@@ -1,7 +1,9 @@
 using Amazon.DynamoDBv2;
 using Amazon.SQS;
+using BooksManagement.Api.Auditing;
 using BooksManagement.Api.Books;
 using BooksManagement.Api.Infrastructure.DynamoDb;
+using BooksManagement.Api.Infrastructure.Sqs;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,7 +25,17 @@ builder
     )
     .ValidateOnStart();
 
+builder
+    .Services.AddOptions<SqsOptions>()
+    .BindConfiguration(SqsOptions.SectionName)
+    .Validate(
+        options => !string.IsNullOrWhiteSpace(options.QueueUrl),
+        failureMessage: "SQS queue URL must be configured."
+    )
+    .ValidateOnStart();
+
 builder.Services.AddSingleton<IBookRepository, DynamoDbBookRepository>();
+builder.Services.AddSingleton<IAuditPublisher, SqsAuditPublisher>();
 
 var app = builder.Build();
 

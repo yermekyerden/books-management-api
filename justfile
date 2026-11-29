@@ -43,3 +43,7 @@ audit:
 # Clean build artifacts
 clean:
     dotnet clean
+
+# Authenticate with AWS
+login:
+    aws login
