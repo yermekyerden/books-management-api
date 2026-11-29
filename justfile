@@ -28,6 +28,14 @@ watch:
 test:
     dotnet test
 
+# Run unit tests
+test-unit:
+    dotnet test tests/BooksManagement.Api.UnitTests
+
+# Run integration tests
+test-integration:
+    dotnet test tests/BooksManagement.Api.IntegrationTests
+
 # Format the codebase
 format:
     dotnet csharpier format .
