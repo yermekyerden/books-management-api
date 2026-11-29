@@ -37,6 +37,8 @@ builder
 builder.Services.AddSingleton<IBookRepository, DynamoDbBookRepository>();
 builder.Services.AddSingleton<IAuditPublisher, SqsAuditPublisher>();
 
+builder.Services.AddScoped<IBookService, BookService>();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
