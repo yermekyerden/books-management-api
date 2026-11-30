@@ -10,14 +10,14 @@ namespace BooksManagement.Api.IntegrationTests.Controllers;
 
 public sealed class BooksControllerTests : IDisposable
 {
-    private readonly IBookService _service;
+    private readonly IBookRepository _repository;
     private readonly BooksApiFactory _factory;
     private readonly HttpClient _client;
 
     public BooksControllerTests()
     {
-        _service = Substitute.For<IBookService>();
-        _factory = new BooksApiFactory(_service);
+        _repository = Substitute.For<IBookRepository>();
+        _factory = new BooksApiFactory(_repository);
         _client = _factory.CreateClient();
     }
 
@@ -32,7 +32,7 @@ public sealed class BooksControllerTests : IDisposable
 
         var book = new Book("9780132350884", request.Title, request.Description);
 
-        _service.CreateAsync(book, Arg.Any<CancellationToken>()).Returns(true);
+        _repository.CreateAsync(book, Arg.Any<CancellationToken>()).Returns(true);
 
         var response = await _client.PostAsJsonAsync("/books", request);
 
@@ -47,7 +47,7 @@ public sealed class BooksControllerTests : IDisposable
 
         Assert.Equal(new BookResponse(book.Isbn, book.Title, book.Description), body);
 
-        await _service.Received(1).CreateAsync(book, Arg.Any<CancellationToken>());
+        await _repository.Received(1).CreateAsync(book, Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -61,7 +61,7 @@ public sealed class BooksControllerTests : IDisposable
 
         var book = new Book(request.Isbn, request.Title, request.Description);
 
-        _service.CreateAsync(book, Arg.Any<CancellationToken>()).Returns(false);
+        _repository.CreateAsync(book, Arg.Any<CancellationToken>()).Returns(false);
 
         var response = await _client.PostAsJsonAsync("/books", request);
 
@@ -84,7 +84,7 @@ public sealed class BooksControllerTests : IDisposable
 
         Assert.NotNull(problem);
         Assert.NotEmpty(problem.Errors);
-        Assert.Empty(_service.ReceivedCalls());
+        Assert.Empty(_repository.ReceivedCalls());
     }
 
     [Theory]
@@ -109,7 +109,7 @@ public sealed class BooksControllerTests : IDisposable
         var response = await _client.PostAsJsonAsync("/books", request);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Empty(_service.ReceivedCalls());
+        Assert.Empty(_repository.ReceivedCalls());
     }
 
     [Fact]
@@ -124,7 +124,7 @@ public sealed class BooksControllerTests : IDisposable
         var response = await _client.PostAsJsonAsync("/books", request);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Empty(_service.ReceivedCalls());
+        Assert.Empty(_repository.ReceivedCalls());
     }
 
     [Fact]
@@ -135,7 +135,7 @@ public sealed class BooksControllerTests : IDisposable
         var response = await _client.PostAsJsonAsync("/books", request);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Empty(_service.ReceivedCalls());
+        Assert.Empty(_repository.ReceivedCalls());
     }
 
     [Fact]
@@ -146,7 +146,7 @@ public sealed class BooksControllerTests : IDisposable
         var response = await _client.PostAsync("/books", content);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Empty(_service.ReceivedCalls());
+        Assert.Empty(_repository.ReceivedCalls());
     }
 
     [Fact]
@@ -154,7 +154,7 @@ public sealed class BooksControllerTests : IDisposable
     {
         var book = new Book("9780132350884", "Clean Code", "Software craftsmanship");
 
-        _service.GetAsync(book.Isbn, Arg.Any<CancellationToken>()).Returns(book);
+        _repository.GetAsync(book.Isbn, Arg.Any<CancellationToken>()).Returns(book);
 
         var response = await _client.GetAsync("/books/0132350882");
 
@@ -164,7 +164,7 @@ public sealed class BooksControllerTests : IDisposable
 
         Assert.Equal(new BookResponse(book.Isbn, book.Title, book.Description), body);
 
-        await _service.Received(1).GetAsync(book.Isbn, Arg.Any<CancellationToken>());
+        await _repository.Received(1).GetAsync(book.Isbn, Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -172,7 +172,7 @@ public sealed class BooksControllerTests : IDisposable
     {
         var isbn = "9780132350884";
 
-        _service.GetAsync(isbn, Arg.Any<CancellationToken>()).Returns((Book?)null);
+        _repository.GetAsync(isbn, Arg.Any<CancellationToken>()).Returns((Book?)null);
 
         var response = await _client.GetAsync($"/books/{isbn}");
 
@@ -184,7 +184,7 @@ public sealed class BooksControllerTests : IDisposable
     {
         var page = new BookPage([], null);
 
-        _service.ListAsync(20, null, Arg.Any<CancellationToken>()).Returns(page);
+        _repository.ListAsync(20, null, Arg.Any<CancellationToken>()).Returns(page);
 
         var response = await _client.GetAsync("/books");
 
@@ -196,7 +196,7 @@ public sealed class BooksControllerTests : IDisposable
         Assert.Empty(body.Items);
         Assert.Null(body.NextCursor);
 
-        await _service.Received(1).ListAsync(20, null, Arg.Any<CancellationToken>());
+        await _repository.Received(1).ListAsync(20, null, Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -207,7 +207,7 @@ public sealed class BooksControllerTests : IDisposable
         var cursor = "9780201616224";
         var page = new BookPage([book], book.Isbn);
 
-        _service.ListAsync(1, cursor, Arg.Any<CancellationToken>()).Returns(page);
+        _repository.ListAsync(1, cursor, Arg.Any<CancellationToken>()).Returns(page);
 
         var response = await _client.GetAsync($"/books?limit=1&cursor={cursor}");
 
@@ -239,7 +239,7 @@ public sealed class BooksControllerTests : IDisposable
         var response = await _client.GetAsync($"/books{query}");
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Empty(_service.ReceivedCalls());
+        Assert.Empty(_repository.ReceivedCalls());
     }
 
     [Fact]
@@ -249,7 +249,7 @@ public sealed class BooksControllerTests : IDisposable
 
         var request = new UpdateBookRequest(book.Title, book.Description);
 
-        _service.UpdateAsync(book, Arg.Any<CancellationToken>()).Returns(book);
+        _repository.UpdateAsync(book, Arg.Any<CancellationToken>()).Returns(book);
 
         var response = await _client.PutAsJsonAsync("/books/0132350882", request);
 
@@ -259,7 +259,7 @@ public sealed class BooksControllerTests : IDisposable
 
         Assert.Equal(new BookResponse(book.Isbn, book.Title, book.Description), body);
 
-        await _service.Received(1).UpdateAsync(book, Arg.Any<CancellationToken>());
+        await _repository.Received(1).UpdateAsync(book, Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -269,7 +269,7 @@ public sealed class BooksControllerTests : IDisposable
         var request = new UpdateBookRequest("Updated title", "Updated description");
         var book = new Book(isbn, request.Title, request.Description);
 
-        _service.UpdateAsync(book, Arg.Any<CancellationToken>()).Returns((Book?)null);
+        _repository.UpdateAsync(book, Arg.Any<CancellationToken>()).Returns((Book?)null);
 
         var response = await _client.PutAsJsonAsync($"/books/{isbn}", request);
 
@@ -284,7 +284,7 @@ public sealed class BooksControllerTests : IDisposable
         var response = await _client.PutAsJsonAsync("/books/9780132350884", request);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Empty(_service.ReceivedCalls());
+        Assert.Empty(_repository.ReceivedCalls());
     }
 
     [Fact]
@@ -300,7 +300,7 @@ public sealed class BooksControllerTests : IDisposable
         var response = await _client.PutAsJsonAsync("/books/9780132350884", request);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Empty(_service.ReceivedCalls());
+        Assert.Empty(_repository.ReceivedCalls());
     }
 
     [Fact]
@@ -308,14 +308,14 @@ public sealed class BooksControllerTests : IDisposable
     {
         var isbn = "9780132350884";
 
-        _service.DeleteAsync(isbn, Arg.Any<CancellationToken>()).Returns(true);
+        _repository.DeleteAsync(isbn, Arg.Any<CancellationToken>()).Returns(true);
 
         var response = await _client.DeleteAsync("/books/0132350882");
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Empty(await response.Content.ReadAsByteArrayAsync());
 
-        await _service.Received(1).DeleteAsync(isbn, Arg.Any<CancellationToken>());
+        await _repository.Received(1).DeleteAsync(isbn, Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -323,7 +323,7 @@ public sealed class BooksControllerTests : IDisposable
     {
         var isbn = "9780132350884";
 
-        _service.DeleteAsync(isbn, Arg.Any<CancellationToken>()).Returns(false);
+        _repository.DeleteAsync(isbn, Arg.Any<CancellationToken>()).Returns(false);
 
         var response = await _client.DeleteAsync($"/books/{isbn}");
 
@@ -348,7 +348,7 @@ public sealed class BooksControllerTests : IDisposable
         var response = await _client.SendAsync(request);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Empty(_service.ReceivedCalls());
+        Assert.Empty(_repository.ReceivedCalls());
     }
 
     [Fact]
@@ -356,7 +356,7 @@ public sealed class BooksControllerTests : IDisposable
     {
         var isbn = "9780132350884";
 
-        _service
+        _repository
             .GetAsync(isbn, Arg.Any<CancellationToken>())
             .Returns(
                 Task.FromException<Book?>(

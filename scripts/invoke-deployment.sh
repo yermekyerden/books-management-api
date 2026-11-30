@@ -5,7 +5,6 @@ set -euo pipefail
 : "${IMAGE_URI:?Missing image URI}"
 : "${AWS_REGION:?Missing AWS region}"
 : "${AWS_EC2_INSTANCE_ID:?Missing EC2 instance ID}"
-: "${AWS_SQS_QUEUE_URL:?Missing SQS queue URL}"
 
 delivery_timeout_seconds=120
 execution_timeout_seconds=600
@@ -23,14 +22,12 @@ script_directory=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 parameters=$(jq -n \
     --arg image "$IMAGE_URI" \
     --arg region "$AWS_REGION" \
-    --arg queue "$AWS_SQS_QUEUE_URL" \
     --arg executionTimeout "$execution_timeout_seconds" \
     --rawfile script "$script_directory/deploy-api.sh" \
     '{
         commands: [
             ("export IMAGE_URI=" + ($image | @sh)),
             ("export AWS_REGION=" + ($region | @sh)),
-            ("export AWS_SQS_QUEUE_URL=" + ($queue | @sh)),
             ("exec bash -s <<\"DEPLOY_SCRIPT\"\n" + $script + "\nDEPLOY_SCRIPT")
         ],
         executionTimeout: [$executionTimeout]

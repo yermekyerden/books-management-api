@@ -36,7 +36,7 @@ public interface IBookRepository
     /// Updates an existing book without changing its ISBN.
     /// </summary>
     /// <returns>
-    /// The book's state before the update, or null if the book does not exist.
+    /// The updated book, or null if the book does not exist.
     /// </returns>
     Task<Book?> UpdateAsync(Book book, CancellationToken cancellationToken);
 
@@ -44,7 +44,7 @@ public interface IBookRepository
     /// Deletes a book by its ISBN.
     /// </summary>
     /// <returns>
-    /// The deleted book's state, or null if the book does not exist.
+    /// True if deleted; otherwise, false if the book does not exist.
     /// </returns>
-    Task<Book?> DeleteAsync(string isbn, CancellationToken cancellationToken);
+    Task<bool> DeleteAsync(string isbn, CancellationToken cancellationToken);
 }

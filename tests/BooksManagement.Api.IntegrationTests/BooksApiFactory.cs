@@ -1,6 +1,4 @@
 using Amazon.DynamoDBv2;
-using Amazon.SQS;
-using BooksManagement.Api.Auditing;
 using BooksManagement.Api.Books;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -11,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace BooksManagement.Api.IntegrationTests;
 
-internal sealed class BooksApiFactory(IBookService service) : WebApplicationFactory<Program>
+internal sealed class BooksApiFactory(IBookRepository repository) : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -20,23 +18,16 @@ internal sealed class BooksApiFactory(IBookService service) : WebApplicationFact
         builder.ConfigureAppConfiguration(
             (_, configuration) =>
                 configuration.AddInMemoryCollection(
-                    new Dictionary<string, string?>
-                    {
-                        ["DynamoDb:TableName"] = "test-books",
-                        ["Sqs:QueueUrl"] = "https://example.invalid/audit-queue",
-                    }
+                    new Dictionary<string, string?> { ["DynamoDb:TableName"] = "test-books" }
                 )
         );
 
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<IAmazonDynamoDB>();
-            services.RemoveAll<IAmazonSQS>();
             services.RemoveAll<IBookRepository>();
-            services.RemoveAll<IAuditPublisher>();
-            services.RemoveAll<IBookService>();
 
-            services.AddSingleton(service);
+            services.AddSingleton(repository);
         });
     }
 }

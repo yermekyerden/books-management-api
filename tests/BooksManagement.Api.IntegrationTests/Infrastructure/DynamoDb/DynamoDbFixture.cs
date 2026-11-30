@@ -1,5 +1,4 @@
 using Testcontainers.DynamoDb;
-using Xunit;
 
 namespace BooksManagement.Api.IntegrationTests.Infrastructure.DynamoDb;
 

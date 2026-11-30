@@ -101,7 +101,7 @@ public sealed class DynamoDbBookRepository(
                 [":title"] = new AttributeValue { S = book.Title },
                 [":description"] = new AttributeValue { S = book.Description },
             },
-            ReturnValues = ReturnValue.ALL_OLD,
+            ReturnValues = ReturnValue.ALL_NEW,
         };
 
         try
@@ -116,7 +116,7 @@ public sealed class DynamoDbBookRepository(
         }
     }
 
-    public async Task<Book?> DeleteAsync(string isbn, CancellationToken cancellationToken)
+    public async Task<bool> DeleteAsync(string isbn, CancellationToken cancellationToken)
     {
         var request = new DeleteItemRequest
         {
@@ -127,7 +127,7 @@ public sealed class DynamoDbBookRepository(
 
         var response = await client.DeleteItemAsync(request, cancellationToken);
 
-        return response.Attributes is { Count: > 0 } ? MapToBook(response.Attributes) : null;
+        return response.Attributes is { Count: > 0 };
     }
 
     private static Dictionary<string, AttributeValue> CreateKey(string isbn)

@@ -4,7 +4,6 @@ set -euo pipefail
 
 : "${IMAGE_URI:?Missing image URI}"
 : "${AWS_REGION:?Missing AWS region}"
-: "${AWS_SQS_QUEUE_URL:?Missing SQS queue URL}"
 
 container_name="books-management-api"
 previous_container="${container_name}-previous"
@@ -18,7 +17,6 @@ health_interval_seconds=2
 
 rollback_required=false
 
-# Prevent overlapping deployments on the same instance.
 exec 9>/var/lock/books-management-api.lock
 
 if ! flock --nonblock 9; then
@@ -121,7 +119,6 @@ cleanup_images() {
 }
 
 pull_image() (
-    # Keep temporary ECR credentials outside the default Docker config.
     DOCKER_CONFIG=$(mktemp -d)
     export DOCKER_CONFIG
 
@@ -137,7 +134,6 @@ pull_image() (
 
 docker info >/dev/null
 
-# Recover from a previously interrupted deployment if necessary.
 if container_exists "$previous_container"; then
     if ! container_exists "$container_name" || ! wait_for_health; then
         echo "Recovering previous container."
@@ -146,12 +142,10 @@ if container_exists "$previous_container"; then
     fi
 fi
 
-# Reclaim obsolete images before downloading the new image.
 cleanup_images || echo "Image cleanup incomplete." >&2
 
 pull_image
 
-# Preserve the existing container for rollback.
 if container_exists "$container_name"; then
     if container_exists "$previous_container"; then
         docker rm "$previous_container"
@@ -173,7 +167,6 @@ docker run --detach \
     --log-opt max-size=10m \
     --log-opt max-file=3 \
     --env AWS_REGION="$AWS_REGION" \
-    --env Sqs__QueueUrl="$AWS_SQS_QUEUE_URL" \
     "$IMAGE_URI"
 
 if ! wait_for_health; then

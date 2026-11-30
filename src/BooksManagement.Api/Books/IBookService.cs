@@ -1,15 +1,15 @@
 namespace BooksManagement.Api.Books;
 
 /// <summary>
-/// Provides book management operations and publishes audit events for successful mutations.
+/// Provides book management operations.
 /// </summary>
 public interface IBookService
 {
     /// <summary>
-    /// Creates a book and publishes a creation audit event.
+    /// Creates a book without replacing an existing book.
     /// </summary>
     /// <returns>
-    /// True if created; otherwise, false if the ISBN already exists.
+    /// True if the book was created; otherwise, false if its ISBN already exists.
     /// </returns>
     Task<bool> CreateAsync(Book book, CancellationToken cancellationToken);
 
@@ -17,28 +17,34 @@ public interface IBookService
     /// Retrieves a book by its ISBN.
     /// </summary>
     /// <returns>
-    /// The book, or null if it does not exist.
+    /// The requested book, or null if it does not exist.
     /// </returns>
     Task<Book?> GetAsync(string isbn, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Retrieves a page of books using an optional continuation cursor.
+    /// Retrieves a page of books in an unspecified order.
     /// </summary>
+    /// <param name="limit">The maximum number of items to evaluate.</param>
+    /// <param name="cursor">The continuation cursor from the previous page, or null to retrieve the first page.</param>
+    /// <param name="cancellationToken">A token used to cancel the operation.</param>
+    /// <returns>
+    /// A page of books with an optional continuation cursor.
+    /// </returns>
     Task<BookPage> ListAsync(int limit, string? cursor, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Updates an existing book and publishes an update audit event.
+    /// Updates an existing book without changing its ISBN.
     /// </summary>
     /// <returns>
-    /// The updated book, or null if it does not exist.
+    /// The updated book, or null if the book does not exist.
     /// </returns>
     Task<Book?> UpdateAsync(Book book, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Deletes a book and publishes a deletion audit event.
+    /// Deletes a book by its ISBN.
     /// </summary>
     /// <returns>
-    /// True if deleted; otherwise, false if it does not exist.
+    /// True if deleted; otherwise, false if the book does not exist.
     /// </returns>
     Task<bool> DeleteAsync(string isbn, CancellationToken cancellationToken);
 }

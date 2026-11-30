@@ -61,7 +61,6 @@ jobs:
       AWS_REGION: ${{ vars.AWS_REGION }}
       AWS_ECR_REPOSITORY_URI: ${{ vars.AWS_ECR_REPOSITORY_URI }}
       AWS_EC2_INSTANCE_ID: ${{ vars.AWS_EC2_INSTANCE_ID }}
-      AWS_SQS_QUEUE_URL: ${{ vars.AWS_SQS_QUEUE_URL }}
       AWS_PAGER: ""
 
     steps:

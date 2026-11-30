@@ -4,7 +4,6 @@ using Amazon.Runtime;
 using BooksManagement.Api.Books;
 using BooksManagement.Api.Infrastructure.DynamoDb;
 using Microsoft.Extensions.Options;
-using Xunit;
 
 namespace BooksManagement.Api.IntegrationTests.Infrastructure.DynamoDb;
 
@@ -204,7 +203,7 @@ public sealed class DynamoDbBookRepositoryTests : IClassFixture<DynamoDbFixture>
     }
 
     [Fact]
-    public async Task UpdateAsync_WhenBookExists_ReturnsPreviousBookAndPersistsChanges()
+    public async Task UpdateAsync_WhenBookExists_ReturnsUpdatedBookAndPersistsChanges()
     {
         var previousBook = new Book("9780132350884", "Original title", "Original description");
 
@@ -218,7 +217,7 @@ public sealed class DynamoDbBookRepositoryTests : IClassFixture<DynamoDbFixture>
 
         var result = await _repository.UpdateAsync(updatedBook, CancellationToken.None);
 
-        Assert.Equal(previousBook, result);
+        Assert.Equal(updatedBook, result);
 
         var item = await ReadItemAsync(updatedBook.Isbn);
 
@@ -239,7 +238,7 @@ public sealed class DynamoDbBookRepositoryTests : IClassFixture<DynamoDbFixture>
     }
 
     [Fact]
-    public async Task DeleteAsync_WhenBookExists_ReturnsDeletedBookAndRemovesItem()
+    public async Task DeleteAsync_WhenBookExists_ReturnsTrueAndRemovesItem()
     {
         var book = new Book("9780132350884", "Clean Code", "Software craftsmanship");
 
@@ -247,18 +246,18 @@ public sealed class DynamoDbBookRepositoryTests : IClassFixture<DynamoDbFixture>
 
         var result = await _repository.DeleteAsync(book.Isbn, CancellationToken.None);
 
-        Assert.Equal(book, result);
+        Assert.True(result);
         Assert.Empty(await ReadItemAsync(book.Isbn));
     }
 
     [Fact]
-    public async Task DeleteAsync_WhenBookDoesNotExist_ReturnsNull()
+    public async Task DeleteAsync_WhenBookDoesNotExist_ReturnsFalse()
     {
         var isbn = "9780132350884";
 
         var result = await _repository.DeleteAsync(isbn, CancellationToken.None);
 
-        Assert.Null(result);
+        Assert.False(result);
     }
 
     private async Task SeedBookAsync(Book book)
