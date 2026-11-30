@@ -4,7 +4,18 @@ set -euo pipefail
 
 : "${IMAGE_URI:?Missing image URI}"
 : "${AWS_REGION:?Missing AWS region}"
-: "${AWS_EC2_INSTANCE_ID:?Missing EC2 instance ID}"
+
+instance_id=$(aws cloudformation describe-stacks \
+    --stack-name sunrise-sprint-compute \
+    --query "Stacks[0].Outputs[?OutputKey=='ApiInstanceId'].OutputValue | [0]" \
+    --output text)
+
+if [[ ! "$instance_id" =~ ^i-[0-9a-f]+$ ]]; then
+    echo "Unable to resolve API instance ID." >&2
+    exit 1
+fi
+
+echo "Deployment target: $instance_id"
 
 delivery_timeout_seconds=120
 execution_timeout_seconds=600
@@ -34,7 +45,7 @@ parameters=$(jq -n \
     }')
 
 command_id=$(aws ssm send-command \
-    --instance-ids "$AWS_EC2_INSTANCE_ID" \
+    --instance-ids "$instance_id" \
     --document-name AWS-RunShellScript \
     --comment "Deploy Books Management API" \
     --timeout-seconds "$delivery_timeout_seconds" \
@@ -62,7 +73,7 @@ while ((SECONDS < deadline)); do
     if invocation=$(timeout "${request_timeout_seconds}s" \
         aws ssm get-command-invocation \
         --command-id "$command_id" \
-        --instance-id "$AWS_EC2_INSTANCE_ID" \
+        --instance-id "$instance_id" \
         --output json 2>"$error_file"); then
 
         status=$(jq -r '.Status' <<< "$invocation")
