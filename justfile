@@ -55,3 +55,14 @@ clean:
 # Authenticate with AWS
 login:
     aws login
+
+# Verify the solution using locked dependencies
+check:
+    dotnet restore --locked-mode
+    dotnet csharpier check .
+    dotnet build --no-restore
+    dotnet test --no-build
+
+# Build a local container image
+image:
+    docker build --tag books-management-api:local .
